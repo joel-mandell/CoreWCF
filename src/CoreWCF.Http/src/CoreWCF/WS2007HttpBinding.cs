@@ -13,6 +13,7 @@ namespace CoreWCF
             : base()
         {
             HttpsTransport.MessageSecurityVersion = s_WS2007MessageSecurityVersion;
+            ReliableSessionBindingElement.ReliableMessagingVersion = ReliableMessagingVersion.WSReliableMessaging11;
         }
 
         public WS2007HttpBinding(SecurityMode securityMode)
@@ -24,12 +25,14 @@ namespace CoreWCF
             : base(securityMode, reliableSessionEnabled)
         {
             HttpsTransport.MessageSecurityVersion = s_WS2007MessageSecurityVersion;
+            ReliableSessionBindingElement.ReliableMessagingVersion = ReliableMessagingVersion.WSReliableMessaging11;
         }
 
         internal WS2007HttpBinding(WSHTTPSecurity security, bool reliableSessionEnabled)
             : base(security, reliableSessionEnabled)
         {
             HttpsTransport.MessageSecurityVersion = s_WS2007MessageSecurityVersion;
+            ReliableSessionBindingElement.ReliableMessagingVersion = ReliableMessagingVersion.WSReliableMessaging11;
         }
 
         public override BindingElementCollection CreateBindingElements()
@@ -44,7 +47,7 @@ namespace CoreWCF
 
         protected override SecurityBindingElement CreateMessageSecurity()
         {
-            return this.Security.CreateMessageSecurity(isReliableSessionEnabled: false, s_WS2007MessageSecurityVersion);
+            return Security.CreateMessageSecurity(ReliableSession.Enabled, s_WS2007MessageSecurityVersion);
         }
     }
 }

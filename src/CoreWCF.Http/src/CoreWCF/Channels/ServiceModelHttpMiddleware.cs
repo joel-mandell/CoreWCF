@@ -7,6 +7,7 @@ using CoreWCF.Configuration;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace CoreWCF.Channels
@@ -100,7 +101,8 @@ namespace CoreWCF.Channels
 
                     var parameters = new BindingParameterCollection
                     {
-                        _app
+                        _app,
+                        _app.ApplicationServices.GetRequiredService<IApplicationLifetime>()
                     };
                     IServiceDispatcher serviceDispatcher = null;
                     System.Collections.Generic.IList<Type> supportedChannels = dispatcher.SupportedChannelTypes;
@@ -134,6 +136,7 @@ namespace CoreWCF.Channels
                             if (binding.CanBuildServiceDispatcher<IInputSessionChannel>(parameters))
                             {
                                 serviceDispatcher = binding.BuildServiceDispatcher<IInputSessionChannel>(parameters, dispatcher);
+                                break;
                             }
                         }
                         if (channelType == typeof(IReplySessionChannel))
@@ -184,7 +187,9 @@ namespace CoreWCF.Channels
                 }
             }
 
-            branchApp.Use(_ => { return reqContext =>
+            branchApp.Use(_ =>
+            {
+                return reqContext =>
             {
                 if (reqContext.Items.TryGetValue(RestorePathsDelegateItemName, out object restorePathsDelegateAsObject))
                 {
@@ -196,7 +201,8 @@ namespace CoreWCF.Channels
                 }
 
                 return _next(reqContext);
-            }; });
+            };
+            });
             return branchApp.Build();
         }
     }

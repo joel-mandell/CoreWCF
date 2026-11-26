@@ -244,8 +244,8 @@ namespace CoreWCF.Channels
             secureConversationBindingContext.BindingParameters.Add(builder);
         }
 
-            // SecureConversation needs a demuxer below security to 1) demux between the security sessions and 2) demux the SCT issue and renewal messages
-            // to the authenticator
+        // SecureConversation needs a demuxer below security to 1) demux between the security sessions and 2) demux the SCT issue and renewal messages
+        // to the authenticator
         internal void ApplyPropertiesOnDemuxer(ChannelBuilder builder, BindingContext context)
         {
             /* TODO later
@@ -322,7 +322,7 @@ namespace CoreWCF.Channels
                 result.EndpointSupportingTokenParameters.Endorsing.Add(issuedTokenParameters);
                 result.MessageSecurityVersion = MessageSecurityVersion.Default;
             }
-            
+
             result.LocalServiceSettings.DetectReplays = false;
             result.IncludeTimestamp = true;
 
@@ -520,8 +520,10 @@ namespace CoreWCF.Channels
 
             return BuildServiceDispatcherCore<TChannel>(context, innerDispatcher);
         }
+
         protected abstract IServiceDispatcher BuildServiceDispatcherCore<TChannel>(BindingContext context, IServiceDispatcher serviceDispatcher)
             where TChannel : class, IChannel;
+
         public override bool CanBuildServiceDispatcher<TChannel>(BindingContext context)
         {
             if (context == null)
@@ -824,7 +826,7 @@ namespace CoreWCF.Channels
             result.EndpointSupportingTokenParameters.Endorsing.Add(
                 sspiParameters);
             result.IncludeTimestamp = true;
-           // result.LocalClientSettings.DetectReplays = false;
+            // result.LocalClientSettings.DetectReplays = false;
             result.LocalServiceSettings.DetectReplays = false;
             result.SupportsExtendedProtectionPolicy = true;
 

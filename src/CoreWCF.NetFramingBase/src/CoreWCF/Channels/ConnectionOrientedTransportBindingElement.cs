@@ -303,9 +303,9 @@ namespace CoreWCF.Channels
             {
                 throw DiagnosticUtility.ExceptionUtility.ThrowHelperArgumentNull(nameof(context));
             }
-            if (typeof(T) == typeof(TransferMode))
+            if (typeof(T) == typeof(Tuple<TransferMode>))
             {
-                return (T)(object)TransferMode;
+                return (T)(object)Tuple.Create(TransferMode);
             }
             else
             {

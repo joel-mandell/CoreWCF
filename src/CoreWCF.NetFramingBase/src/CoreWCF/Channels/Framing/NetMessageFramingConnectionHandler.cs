@@ -11,6 +11,7 @@ using CoreWCF.Security;
 using Microsoft.AspNetCore.Connections;
 using Microsoft.AspNetCore.Server.Kestrel.Core;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 
 namespace CoreWCF.Channels.Framing
@@ -95,7 +96,10 @@ namespace CoreWCF.Channels.Framing
                     var _customBinding = dispatcher.Binding as CustomBinding ?? new CustomBinding(dispatcher.Binding);
                     if (_customBinding.Elements.Find<ConnectionOrientedTransportBindingElement>() != null)
                     {
-                        var parameters = new BindingParameterCollection();
+                        var parameters = new BindingParameterCollection
+                        {
+                            services.GetRequiredService<IApplicationLifetime>()
+                        };
                         if (_customBinding.CanBuildServiceDispatcher<IDuplexSessionChannel>(parameters))
                         {
                             _serviceDispatcher = _customBinding.BuildServiceDispatcher<IDuplexSessionChannel>(parameters, dispatcher);
@@ -155,7 +159,7 @@ namespace CoreWCF.Channels.Framing
             {
                 connection.MessageEncoderFactory = mefact;
                 connection.StreamUpgradeAcceptor = streamUpgradeProvider?.CreateUpgradeAcceptor();
-                if(connection.StreamUpgradeAcceptor != null)
+                if (connection.StreamUpgradeAcceptor != null)
                 {
                     connection.StreamUpgradeAcceptor.Features.Set<FramingConnection>(connection);
                 }

@@ -257,9 +257,13 @@ namespace CoreWCF.Channels
             //{
             //    return (T)(object)new BindingDeliveryCapabilitiesHelper();
             //}
-            else if (typeof(T) == typeof(TransferMode))
+            else if (typeof(T) == typeof(IBindingDeliveryCapabilities))
             {
-                return (T)(object)TransferMode;
+                return (T)(object)new BindingDeliveryCapabilitiesHelper();
+            }
+            else if (typeof(T) == typeof(Tuple<TransferMode>))
+            {
+                return (T)(object)Tuple.Create(TransferMode);
             }
             //else if (typeof(T) == typeof(ExtendedProtectionPolicy))
             //{
@@ -498,6 +502,13 @@ namespace CoreWCF.Channels
         {
             BindingElementCollection bindingElements = endpointContext.Endpoint.Binding.CreateBindingElements();
             return FindMessageEncodingBindingElement(bindingElements, out createdNew);
+        }
+
+        private class BindingDeliveryCapabilitiesHelper : IBindingDeliveryCapabilities
+        {
+            internal BindingDeliveryCapabilitiesHelper() { }
+            bool IBindingDeliveryCapabilities.AssuresOrderedDelivery => false;
+            bool IBindingDeliveryCapabilities.QueuedDelivery => false;
         }
     }
 

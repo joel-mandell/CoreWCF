@@ -43,10 +43,11 @@ namespace CoreWCF.Configuration
                 OpenTimeout = OpenTimeout,
                 ReaderQuotas = ReaderQuotas.Clone(),
                 ReceiveTimeout = ReceiveTimeout,
-                SendTimeout = SendTimeout,              
+                SendTimeout = SendTimeout,
             };
 
             //binding.AllowCookies = this.AllowCookies;
+            ReliableSession.ApplyConfiguration(binding.ReliableSession);
             Security.ApplyConfiguration(binding.Security);
             return binding;
         }

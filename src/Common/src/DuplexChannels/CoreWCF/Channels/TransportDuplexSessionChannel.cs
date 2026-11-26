@@ -20,7 +20,8 @@ namespace CoreWCF.Channels
         private bool _isInputSessionClosed;
         private bool _isOutputSessionClosed;
         private ChannelBinding _channelBindingToken;
-        private TaskCompletionSource<object> _inputSessionClosedTcs;
+        private readonly TaskCompletionSource<object> _inputSessionClosedTcs;
+        private readonly TaskCompletionSource<object> _channelClosedTcs;
 
         protected TransportDuplexSessionChannel(
           ITransportFactorySettings settings,
@@ -35,7 +36,8 @@ namespace CoreWCF.Channels
             BufferManager = settings.BufferManager;
             MessageEncoder = settings.MessageEncoderFactory.CreateSessionEncoder();
             Session = new ConnectionDuplexSession(this);
-            _inputSessionClosedTcs = new TaskCompletionSource<object>();
+            _inputSessionClosedTcs = new TaskCompletionSource<object>(TaskCreationOptions.RunContinuationsAsynchronously);
+            _channelClosedTcs = new TaskCompletionSource<object>(TaskCreationOptions.RunContinuationsAsynchronously);
         }
 
         public EndpointAddress LocalAddress { get; }
@@ -80,8 +82,12 @@ namespace CoreWCF.Channels
                     await ChannelDispatcher.DispatchAsync(message);
                 }
 
-                if (message == null || this.DoneReceivingInCurrentState()) // NULL message means client sent FIN byte
+                if (message == null || (State != CommunicationState.Closing && this.DoneReceivingInCurrentState()))
                 {
+                    if (State == CommunicationState.Closing)
+                    {
+                        await _channelClosedTcs.Task;
+                    }
                     return;
                 }
             }
@@ -90,7 +96,7 @@ namespace CoreWCF.Channels
         public async Task<Message> ReceiveAsync(CancellationToken token)
         {
             Message message = null;
-            if (this.DoneReceivingInCurrentState())
+            if (State != CommunicationState.Closing && this.DoneReceivingInCurrentState())
             {
                 return null;
             }
@@ -99,6 +105,10 @@ namespace CoreWCF.Channels
             try
             {
                 message = await MessageSource.ReceiveAsync(token);
+                if (message != null && State == CommunicationState.Closing)
+                {
+                    throw TraceUtility.ThrowHelperError(ReceiveShutdownReturnedNonNull(message), message);
+                }
                 OnReceiveMessage(message);
                 shouldFault = false;
                 return message;
@@ -204,12 +214,15 @@ namespace CoreWCF.Channels
         protected override void OnAbort()
         {
             ReturnConnectionIfNecessary(true, CancellationToken.None);
+            _inputSessionClosedTcs.TrySetResult(null);
         }
 
         protected override void OnFaulted()
         {
             base.OnFaulted();
             ReturnConnectionIfNecessary(true, CancellationToken.None);
+            _inputSessionClosedTcs.TrySetResult(null);
+            _channelClosedTcs.TrySetResult(null);
         }
 
         protected override async Task OnCloseAsync(CancellationToken token)
@@ -232,6 +245,7 @@ namespace CoreWCF.Channels
 
             // clean up the CBT after transitioning to the closed state
             ChannelBindingUtility.Dispose(ref _channelBindingToken);
+            _channelClosedTcs.TrySetResult(null);
         }
 
         protected virtual void OnReceiveMessage(Message message)
@@ -352,15 +366,18 @@ namespace CoreWCF.Channels
 
         private async Task EnsureInputClosedAsync(CancellationToken token)
         {
-            Message message = await MessageSource.ReceiveAsync(token);
-            if (message != null)
+            // The dispatch loop owns receives, including the peer's end-of-stream record.
+            if (!await _inputSessionClosedTcs.Task.WaitWithCancellationAsync(token))
             {
-                using (message)
-                {
-                    ProtocolException error = ReceiveShutdownReturnedNonNull(message);
-                    throw TraceUtility.ThrowHelperError(error, message);
-                }
+                throw DiagnosticUtility.ExceptionUtility.ThrowHelperError(new TimeoutException(
+                    SR.Format(SR.CloseTimedOut, TimeoutHelper.GetOriginalTimeout(token))));
             }
+
+            if (State == CommunicationState.Closed)
+            {
+                ThrowIfDisposed();
+            }
+            ThrowIfFaulted();
         }
 
         private void OnInputSessionClosed()

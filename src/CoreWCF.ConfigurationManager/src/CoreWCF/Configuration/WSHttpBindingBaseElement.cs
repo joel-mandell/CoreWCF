@@ -36,14 +36,14 @@ namespace CoreWCF.Configuration
         }
 
         [ConfigurationProperty(ConfigurationStrings.HostNameComparisonMode, DefaultValue = HostNameComparisonMode.StrongWildcard)]
-      
+
         public HostNameComparisonMode HostNameComparisonMode
         {
             get { return (HostNameComparisonMode)base[ConfigurationStrings.HostNameComparisonMode]; }
             set { base[ConfigurationStrings.HostNameComparisonMode] = value; }
         }
 
-        [ConfigurationProperty(ConfigurationStrings.MaxBufferPoolSize, DefaultValue = 65536L)]       
+        [ConfigurationProperty(ConfigurationStrings.MaxBufferPoolSize, DefaultValue = 65536L)]
         public long MaxBufferPoolSize
         {
             get { return (long)base[ConfigurationStrings.MaxBufferPoolSize]; }
@@ -59,7 +59,7 @@ namespace CoreWCF.Configuration
         }
 
         [ConfigurationProperty(ConfigurationStrings.MessageEncoding, DefaultValue = WSMessageEncoding.Text)]
-      
+
         public WSMessageEncoding MessageEncoding
         {
             get { return (WSMessageEncoding)base[ConfigurationStrings.MessageEncoding]; }
@@ -80,9 +80,9 @@ namespace CoreWCF.Configuration
         }
 
         [ConfigurationProperty(ConfigurationStrings.ReliableSession)]
-        public string ReliableSession
+        public OptionalReliableSessionElement ReliableSession
         {
-            get { throw new PlatformNotSupportedException(); }
+            get { return (OptionalReliableSessionElement)base[ConfigurationStrings.ReliableSession]; }
         }
 
         [ConfigurationProperty(ConfigurationStrings.TextEncoding, DefaultValue = "utf-8")]

@@ -391,7 +391,7 @@ namespace CoreWCF.Channels.Framing
 
             public override async Task<int> ReadAsync(byte[] buffer, int offset, int count, CancellationToken cancellationToken)
             {
-                CancellationToken ct = new TimeoutHelper(_timeouts.ReceiveTimeout).GetCancellationToken();
+                CancellationToken ct = TimeoutHelper.GetCancellationToken(_timeouts.ReceiveTimeout);
                 int result = 0;
                 while (true)
                 {
@@ -429,7 +429,7 @@ namespace CoreWCF.Channels.Framing
 
                         // Consume those bytes from our buffer
                         _buffer = _buffer.Slice(bytesToCopy);
-                        
+
                         // Create an ArraySegment of the right size to copy the bytes to. The synchronous Read method uses a Span<byte> instead, but
                         // you can't instantiate a Span<T> in an async method but there's an implicit case of ArraySegment to Span.
                         var _toBuffer = new ArraySegment<byte>(buffer, offset, bytesToCopy);
